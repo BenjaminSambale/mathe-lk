@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="de" data-ansicht="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mathe-LK</title>
+<meta name="description" content="Üben für den Mathematik-Leistungskurs in Thüringen: Kurvenlabor, Kurvendiskussion, Rekonstruktion, Fehlersuche.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231f45c4'/%3E%3Cpath d='M4 25C10 25 9 8 14 8s6 13 10 13 3-9 5-14' fill='none' stroke='%23ffe55c' stroke-width='3.500' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="vendor/katex/katex.min.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<a class="sprung" href="#inhalt" onclick="event.preventDefault();document.getElementById('inhalt').querySelector('h1').focus()">Zum Inhalt</a>
+<header class="umschlag">
+  <a class="etikett" href="#/"><b>Mathematik</b><span>Leistungskurs, Q1</span></a>
+  <nav aria-label="Hauptmenü">
+    <a href="#/labor">Labor</a><a href="#/diskussion">Diskussion</a><a href="#/rekon">Rekonstruktion</a><a href="#/rotstift">Rotstift</a><a href="#/runde">Probe-LK</a>
+  </nav>
+  <a class="konto" href="#/fortschritt" title="Fortschritt ansehen"><span id="punkte">0 Punkte</span></a>
+</header>
+<main id="inhalt"><noscript>Die App braucht JavaScript.</noscript></main>
+<div id="toasts" aria-live="polite"></div>
+<script src="vendor/katex/katex.min.js"></script>
+<script src="js/mathe.js"></script>
+<script src="js/aufgaben.js"></script>
+<script src="js/stand.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/plot.js"></script>
+<script src="js/labor.js"></script>
+<script src="js/diskussion.js"></script>
+<script src="js/rekon.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
