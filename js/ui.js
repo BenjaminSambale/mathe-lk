@@ -131,13 +131,56 @@ const UI = (() => {
     const id = 'regler' + (++nr), stellen = (String(schritt).split('.')[1] || '').length;
     const aus = el('output', { for: id });
     const e = el('input', { id, type: 'range', min: String(min), max: String(max), step: String(schritt) });
-    const zeige = () => { aus.textContent = Mathe.de(+e.value, stellen); };
-    const los = () => { zeige(); bei(+e.value); };
-    e.value = wert; zeige();
+    let v;
+    const zeige = () => { aus.textContent = Mathe.de(v, Number.isInteger(Math.round(v * 1e6) / 1e6 / schritt) ? stellen : Math.max(stellen, 3)); };
+    const los = () => { v = +e.value; zeige(); bei(v); };
+    /* setze übernimmt auch Werte zwischen zwei Schritten, etwa eine Nullstelle */
+    const setze = x => { v = x; e.value = x; zeige(); };
+    setze(wert);
     e.addEventListener('input', los);
     const knopf = (z, text, fn) => el('button.schritt', { type: 'button', 'aria-label': text, onclick: () => { fn(); los(); } }, z);
     const node = el('div.regler', {}, el('label', { for: id, html: formel(name + '=') }), aus, knopf('−', 'einen Schritt kleiner', () => e.stepDown()), e, knopf('+', 'einen Schritt größer', () => e.stepUp()));
-    return { node, get wert() { return +e.value; }, setze: v => { e.value = v; zeige(); } };
+    return { node, get wert() { return v; }, setze, bereich: (a, b) => { e.min = a; e.max = b; if (v < a || v > b) setze(Math.max(a, Math.min(b, v))); } };
+  }
+
+  /* Drei ganze Zahlen zum Klicken, etwa die Koordinaten eines Vektors */
+  function vektorfeld(name, wert, bei, max = 6) {
+    const v = [...wert], aus = [];
+    const zeige = () => aus.forEach((o, i) => { o.textContent = Mathe.de(v[i]); });
+    const node = el('div.vektorfeld', { role: 'group', 'aria-label': name.replace(/[\\{}$]|vec|text/g, ' ') }, el('span.vname', { html: formel(name) }), [0, 1, 2].map(i => el('div.zahlrad', {},
+      el('button', { type: 'button', 'aria-label': `Koordinate ${i + 1} kleiner`, onclick: () => { v[i] = Math.max(-max, v[i] - 1); zeige(); bei([...v]); } }, '−'),
+      aus[i] = el('output', {}),
+      el('button', { type: 'button', 'aria-label': `Koordinate ${i + 1} größer`, onclick: () => { v[i] = Math.min(max, v[i] + 1); zeige(); bei([...v]); } }, '+'))));
+    zeige();
+    return { node, get wert() { return [...v]; }, setze: x => { x.forEach((q, i) => { v[i] = q; }); zeige(); } };
+  }
+
+  /* Missionstafel: Aufträge, deren Bedingungen sich beim Einstellen selbst abhaken.
+     Mission: { id, titel, text, bed: [[Text, Prüfung]], erkl }. pruefe(...w) reicht w an die Prüfungen weiter */
+  function missionstafel(MIS, { wahl, ende, ort }) {
+    let m = null, zeilen, erg;
+    const auftrag = el('div.auftrag', { hidden: true }), liste = el('ul.missionen'), ruhig = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
+    const male = () => liste.replaceChildren(...MIS.map(q => el('li', {}, el('button.mission' + (m === q ? '.aktiv' : ''), {
+      type: 'button', 'aria-pressed': String(m === q),
+      onclick: () => { setze(q); wahl(q); auftrag.scrollIntoView({ block: 'nearest', behavior: ruhig() ? 'auto' : 'smooth' }); },
+    }, el('i.haken' + (Stand.s.missionen[q.id] ? '.voll' : ''), { 'aria-label': Stand.s.missionen[q.id] ? 'geschafft' : 'offen' }), el('span', {}, q.titel), ort ? el('small', {}, ort(q)) : null))));
+    function setze(q) {
+      m = q; auftrag.hidden = !q; auftrag.replaceChildren();
+      if (q) auftrag.append(el('h2', {}, q.titel), satz('p', q.text), zeilen = el('ul.bedingungen', {}, q.bed.map(([t]) => satz('li', t))), erg = el('div.ergebnis', { role: 'status' }),
+        el('button.link', { type: 'button', onclick: () => { setze(null); ende(); } }, 'Auftrag beenden'));
+      male();
+    }
+    function pruefe(...w) {
+      if (!m) return;
+      const ok = m.bed.map(([, g]) => !!g(...w));
+      ok.forEach((o, i) => { zeilen.children[i].className = o ? 'ja' : 'nein'; });
+      if (!ok.every(Boolean) || erg.hasChildNodes()) return;
+      const neu = !Stand.s.missionen[m.id];
+      erg.append(el('p.handschrift', {}, neu ? '+12 Punkte. ' + spruch('lob') : 'Immer noch richtig.'), satz('p', m.erkl));
+      if (neu) { const id = m.id; feiere(Stand.buche(12, s => { s.missionen[id] = 12; })); male(); }
+    }
+    male();
+    return { auftrag, liste, setze, pruefe, get aktiv() { return m; } };
   }
 
   /* Rotstift-Kommentare an den Rand, ohne direkte Wiederholung */
@@ -160,5 +203,5 @@ const UI = (() => {
     return el('div.kaestchen', { role: 'img', 'aria-label': np + ' von 15 Notenpunkten' }, Array.from({ length: 15 }, (_, i) => el('i' + (i < np ? '.voll' : ''))));
   }
 
-  return { el, tx, satz, formel, Felder, meldung, feiere, punkteText, biene, regler, spruch, kopf, kaestchen };
+  return { el, tx, satz, formel, Felder, meldung, feiere, punkteText, biene, regler, vektorfeld, missionstafel, spruch, kopf, kaestchen };
 })();

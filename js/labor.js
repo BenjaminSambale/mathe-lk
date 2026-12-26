@@ -1,7 +1,7 @@
 'use strict';
 /* Kurvenlabor: Funktionen mit Reglern verändern, Missionen erfüllen, Zielkurven treffen */
 const Labor = (() => {
-  const { el, tx, satz, formel, regler, kopf } = UI;
+  const { el, tx, satz, formel, regler } = UI;
   const R = String.raw;
   const P = (min, max, schritt, wert, name) => ({ min, max, schritt, wert, name });
 
@@ -63,14 +63,14 @@ const Labor = (() => {
   }
 
   function seite(wurzel) {
-    let fam, ast, dx, dxx, F, F1, F2, u = {}, regl = {}, letzter, mission = null, jagd = null, spurCache = {}, plot = null;
+    let fam, ast, dx, dxx, F, F1, F2, u = {}, regl = {}, letzter, jagd = null, spurCache = {}, plot = null;
     const an = { f1: false, f2: false, tang: false, flaeche: false, ort: false };
     const x0 = regler({ name: 'x_0', min: -5, max: 5, schritt: 0.25, wert: 1 }, () => neu());
     const gu = regler({ name: 'u', min: -5, max: 5, schritt: 0.25, wert: 0 }, () => neu());
     const gv = regler({ name: 'v', min: -5, max: 5, schritt: 0.25, wert: 2 }, () => neu());
     const f = x => { u.x = x; return F(u); }, f1 = x => { u.x = x; return F1(u); }, f2 = x => { u.x = x; return F2(u); };
 
-    const wahl = el('select', { id: 'familie', onchange: () => { mission = jagd = null; lade(wahl.value); } }, FAM.map(q => el('option', { value: q.id }, q.name)));
+    const wahl = el('select', { id: 'familie', onchange: () => { jagd = null; tafel.setze(null); lade(wahl.value); } }, FAM.map(q => el('option', { value: q.id }, q.name)));
     const eigen = el('input.breit', { id: 'eigen', type: 'text', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false' });
     const eigenMeldung = el('div.meldung', { role: 'alert' });
     const eigenBox = el('div.eigen', { hidden: true }, el('label', { for: 'eigen' }, 'Term mit x, andere Buchstaben werden zu Reglern'), eigen, eigenMeldung);
@@ -85,24 +85,24 @@ const Labor = (() => {
       } catch (e) { eigenMeldung.textContent = e.message; }
     });
 
-    const term = el('div.terme', { 'aria-live': 'off' }), regBox = el('div.reglerliste'), auftrag = el('div.auftrag'), tabelle = el('table.merkmale');
+    const term = el('div.terme', { 'aria-live': 'off' }), regBox = el('div.reglerliste'), jagdBox = el('div.auftrag', { hidden: true }), tabelle = el('table.merkmale');
     const plotBox = el('div');
     const tangText = el('p'), flText = el('p'), ortText = el('p.leise', { hidden: true });
     const tangBox = el('div.kasten', { hidden: true }, x0.node, tangText), flBox = el('div.kasten', { hidden: true }, gu.node, gv.node, flText);
     const zusatz = el('div.zusatz', {}, tangBox, flBox, ortText);
     const schalter = (k, text) => el('label.schalter', {}, el('input', { type: 'checkbox', checked: an[k], onchange: e => { an[k] = e.target.checked; neu(); } }), el('span', { html: tx(text) }));
     const ortSchalter = schalter('ort', 'Ortskurve der Extrempunkte');
-    const liste = el('ul.missionen');
+    const tafel = UI.missionstafel(MISSIONEN, { wahl: m => { jagd = null; lade(m.fam); }, ende: () => neu(), ort: m => FAM.find(q => q.id === m.fam).name });
 
     wurzel.append(
-      kopf('Kurvenlabor', 'Zieh an den Reglern und beobachte, was mit dem Graphen passiert. Antippen oder Überfahren zeigt die Werte, Ziehen und die Knöpfe ändern den Ausschnitt.'),
+      el('p.einleitung', {}, 'Zieh an den Reglern und beobachte, was mit dem Graphen passiert. Antippen oder Überfahren zeigt die Werte, Ziehen und die Knöpfe ändern den Ausschnitt.'),
       el('div.labor', {},
         el('div.l-links', {}, el('section.l-plot', { 'aria-label': 'Graph' }, plotBox),
           el('section.karte.l-merk', {}, el('h2', {}, 'Was die Kurve gerade macht'), el('p.leise', {}, 'Punkte und Intervalle im sichtbaren Ausschnitt'), tabelle)),
         el('div.l-rechts', {}, el('section.karte.l-kopf', { 'aria-label': 'Funktion' }, el('div.zeile', {}, el('label', { for: 'familie' }, 'Funktion'), wahl), eigenBox, term),
-        el('section.karte.l-regler', { 'aria-label': 'Regler' }, auftrag, regBox,
+        el('section.karte.l-regler', { 'aria-label': 'Regler' }, tafel.auftrag, jagdBox, regBox,
           el('div.schalterliste', {}, schalter('f1', "$f'$"), schalter('f2', "$f''$"), schalter('tang', 'Tangente'), schalter('flaeche', 'Integral'), ortSchalter), zusatz),
-        el('section.l-miss', {}, el('h2', {}, 'Missionen'), el('p.leise', {}, 'Je 12 Punkte. Die Bedingungen haken sich beim Ziehen von selbst ab.'), liste,
+        el('section.l-miss', {}, el('h2', {}, 'Missionen'), el('p.leise', {}, 'Je 12 Punkte. Die Bedingungen haken sich beim Ziehen von selbst ab.'), tafel.liste,
           el('h2', {}, 'Kurvenjagd'), el('p.leise', {}, 'Triff die gestrichelte Kurve. Wie du drauf kommst, ist egal: rechnen, ablesen oder wild kurbeln.'),
           el('div.knopfreihe', {}, [['Leicht', 9], ['Mittel', 15], ['Schwer', 21]].map(([t, p], i) => el('button.knopf', { type: 'button', onclick: () => jage(i, p) }, `${t} (${p} P.)`)))))),
     );
@@ -125,7 +125,7 @@ const Labor = (() => {
       }
       letzter = Object.keys(fam.p)[0];
       ortSchalter.hidden = !letzter;
-      zeigeAuftrag(); zeigeMissionen();
+      zeigeJagd();
       if (halte) neu(); else plot.ansicht(...fam.sicht, fam.frei);
     }
 
@@ -149,11 +149,11 @@ const Labor = (() => {
       terme(); zeigeMerkmale(m, l, lo, hi);
       const kurven = [], punkte = [], linien = [];
       if (jagd) kurven.push({ f: jagd.f, farbe: '--marker-tinte', strich: [8, 6], dick: 3 });
-      if (mission?.ziel) kurven.push({ f: mission.ziel, farbe: '--marker-tinte', strich: [8, 6], dick: 2.5 });
+      if (tafel.aktiv?.ziel) kurven.push({ f: tafel.aktiv.ziel, farbe: '--marker-tinte', strich: [8, 6], dick: 2.5 });
       if (an.f2) kurven.push({ f: f2, farbe: '--f2', name: 'f″', dick: 2 });
       if (an.f1) kurven.push({ f: f1, farbe: '--f1', name: 'f′', dick: 2 });
       kurven.push({ f, farbe: '--f0', name: 'f', dick: 3 });
-      if (mission?.linien) linien.push(...mission.linien.map(q => ({ farbe: '--marker-tinte', ...q })));
+      if (tafel.aktiv?.linien) linien.push(...tafel.aktiv.linien.map(q => ({ farbe: '--marker-tinte', ...q })));
       if (fam.linien) linien.push(...fam.linien(u));
       for (const p of m.extrem) punkte.push({ ...p, text: p.art, unten: p.art === 'T', waagerecht: true });
       for (const p of m.wende) punkte.push({ ...p, text: p.art, farbe: '--rot', waagerecht: p.art === 'S' });
@@ -218,35 +218,19 @@ const Labor = (() => {
       tabelle.replaceChildren(el('tbody', {}, zeilen.map(([a, b]) => el('tr', {}, el('th', { scope: 'row' }, a), el('td', {}, b)))));
     }
 
-    function zeigeAuftrag() {
-      auftrag.replaceChildren(); auftrag.hidden = !(mission || jagd);
-      if (mission) {
-        auftrag.append(el('h2', {}, mission.titel), satz('p', mission.text),
-          mission.node = el('ul.bedingungen', {}, mission.bed.map(([t]) => satz('li', t))), mission.erg = el('div.ergebnis', { role: 'status' }));
-      } else if (jagd) auftrag.append(el('h2', {}, 'Kurvenjagd'), el('p', {}, 'Bring f mit der gestrichelten Kurve zur Deckung.'), jagd.erg = el('div.ergebnis', { role: 'status' }));
-      if (mission || jagd) auftrag.append(el('button.link', { type: 'button', onclick: () => { mission = jagd = null; zeigeAuftrag(); zeigeMissionen(); neu(); } }, 'Auftrag beenden'));
+    /* Kurvenjagd: Zielkurve treffen */
+    function zeigeJagd() {
+      jagdBox.replaceChildren(); jagdBox.hidden = !jagd;
+      if (jagd) jagdBox.append(el('h2', {}, 'Kurvenjagd'), el('p', {}, 'Bring f mit der gestrichelten Kurve zur Deckung.'), jagd.erg = el('div.ergebnis', { role: 'status' }),
+        el('button.link', { type: 'button', onclick: () => { jagd = null; zeigeJagd(); neu(); } }, 'Auftrag beenden'));
     }
     function pruefe() {
-      if (mission && mission.node) {
-        const ok = mission.bed.map(([, g]) => !!g(u, f, f1, f2));
-        ok.forEach((o, i) => { mission.node.children[i].className = o ? 'ja' : 'nein'; });
-        if (ok.every(Boolean) && !mission.erg.hasChildNodes()) {
-          const neuJa = !Stand.s.missionen[mission.id];
-          mission.erg.append(el('p.handschrift', {}, neuJa ? '+12 Punkte. ' + UI.spruch('lob') : 'Immer noch richtig.'), satz('p', mission.erkl));
-          if (neuJa) { UI.feiere(Stand.buche(12, s => { s.missionen[mission.id] = 12; })); zeigeMissionen(); }
-        }
-      }
+      tafel.pruefe(u, f, f1, f2);
       if (jagd && !jagd.fertig && jagd.x.every(x => { const a = f(x), b = jagd.f(x); return Number.isFinite(a) === Number.isFinite(b) && (!Number.isFinite(a) || Math.abs(a - b) < 1e-6 * (1 + Math.abs(b))); })) {
         jagd.fertig = true;
         jagd.erg.append(el('p.handschrift', {}, `Getroffen! +${jagd.punkte} Punkte.`));
         UI.feiere(Stand.buche(jagd.punkte, s => { s.jagd++; }));
       }
-    }
-    function zeigeMissionen() {
-      liste.replaceChildren(...MISSIONEN.map(m => el('li', {}, el('button.mission' + (mission === m ? '.aktiv' : ''), {
-        type: 'button', 'aria-pressed': String(mission === m),
-        onclick: () => { mission = m; jagd = null; lade(m.fam); auftrag.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); },
-      }, el('i.haken' + (Stand.s.missionen[m.id] ? '.voll' : ''), { 'aria-label': Stand.s.missionen[m.id] ? 'geschafft' : 'offen' }), el('span', {}, m.titel), el('small', {}, FAM.find(q => q.id === m.fam).name)))));
     }
     function jage(stufe, punkte) {
       const id = [['parabel'], ['sinus', 'bruch', 'exp'], ['kubisch']][stufe], w = l => l[Math.floor(Math.random() * l.length)], art = w(id), q = FAM.find(g => g.id === art);
@@ -259,7 +243,7 @@ const Labor = (() => {
         const y = xs.map(x => G({ ...ziel, x })), da = y.filter(v => Math.abs(v) < 5).length;
         if (ziel.a !== 0 && ziel.b !== 0 && da >= 4 && Math.max(...y) - Math.min(...y) > 1 && xs.some((x, i) => Math.abs(G({ ...start, x }) - y[i]) > 0.5)) break;
       }
-      mission = null; jagd = { f: x => G({ ...ziel, x }), x: xs, punkte };
+      tafel.setze(null); jagd = { f: x => G({ ...ziel, x }), x: xs, punkte };
       lade(art);
       plotBox.scrollIntoView({ block: 'nearest' });
     }

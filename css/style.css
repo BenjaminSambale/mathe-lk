@@ -10,7 +10,7 @@
   --rot: #c8242f; --gruen: #0f7540; --gelb: #ffe55c; --auf-gelb: #16213f; --marker: #fff1a0; --marker-tinte: #8038b8;
   --rot-hauch: #fdeced; --gruen-hauch: #e6f6ec;
   --f0: #1f6fd6; --f1: #e2601a; --f2: #009673;
-  --steckbrief: #f0ddae; --steckbrief-tinte: #46290e;
+  --steckbrief: #f0ddae; --steckbrief-tinte: #46290e; --glanz: #d9e8fd;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-ansicht=heft]) {
@@ -20,7 +20,7 @@
     --umschlag: #0f261f; --umschlag-tief: #0a1b16; --auf-umschlag: #f3f8f4; --akzent: #9dcbff;
     --rot: #ff9d95; --gruen: #8be8ae; --gelb: #ffe27a; --auf-gelb: #1a2b24; --marker: #55643a; --marker-tinte: #ffe27a;
     --rot-hauch: #4a3a35; --gruen-hauch: #23553f;
-    --f0: #7cbaff; --f1: #ff9d66; --f2: #46dcb8;
+    --f0: #7cbaff; --f1: #ff9d66; --f2: #46dcb8; --glanz: #dcebff;
   }
 }
 :root[data-ansicht=tafel] {
@@ -30,7 +30,7 @@
   --umschlag: #0f261f; --umschlag-tief: #0a1b16; --auf-umschlag: #f3f8f4; --akzent: #9dcbff;
   --rot: #ff9d95; --gruen: #8be8ae; --gelb: #ffe27a; --auf-gelb: #1a2b24; --marker: #55643a; --marker-tinte: #ffe27a;
   --rot-hauch: #4a3a35; --gruen-hauch: #23553f;
-  --f0: #7cbaff; --f1: #ff9d66; --f2: #46dcb8;
+  --f0: #7cbaff; --f1: #ff9d66; --f2: #46dcb8; --glanz: #dcebff;
 }
 
 * { box-sizing: border-box; }
@@ -297,6 +297,41 @@ nav a[aria-current] { box-shadow: inset 0 -4px var(--gelb); border-radius: 0; }
 .bienchen p { font-size: .94rem; line-height: 1.35; margin: 2px 0; }
 .bienchen .da { color: var(--tinte); } .bienchen .da svg { opacity: 1; color: var(--rot); transform: rotate(-8deg); }
 
+
+/* Stoffauswahl */
+.stoffzeile { margin-bottom: 20px; }
+.knopfreihe + .leise { margin-top: 14px; }
+.paarweise { display: inline-grid; grid-template-columns: 1fr 1fr; }
+.stoffwahl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; align-items: start; margin-top: 12px; }
+.stoffwahl fieldset { border: 0; border-top: 1px solid var(--linie); margin: 0; padding: 4px 0 10px; min-width: 0; }
+.stoffwahl legend { display: contents; }
+.stoffwahl .schalter { display: flex; min-height: 40px; line-height: 1.3; }
+.stoffwahl fieldset > .schalter { padding-left: 30px; }
+
+/* Labore */
+.laborkopf { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; margin-bottom: 10px; }
+.laborkopf .auswahl { margin: 0; }
+.auswahl a { display: flex; align-items: center; min-height: 44px; padding: 8px 16px; color: inherit; text-decoration: none; }
+.auswahl a:hover, .auswahl button:not(.aktiv):hover { background: var(--marker); }
+.auswahl a.aktiv:hover { background: var(--tinte); }
+.einleitung { margin-bottom: 18px; }
+.l-links, .l-rechts { min-width: 0; }
+.l-kopf .auswahl, .l-regler .auswahl { margin-bottom: 14px; }
+.l-kopf > .zeile { margin-top: 2px; }
+.l-merk summary { font-size: 1.35rem; font-weight: 750; cursor: pointer; }
+.l-merk[open] summary { margin-bottom: 10px; }
+.lage { font-size: 1.15rem; font-weight: 750; }
+.merkmale th { white-space: normal; min-width: 7.5em; }
+.zoom.text button { width: auto; padding: 0 13px; font-size: .95rem; }
+.raum canvas { cursor: grab; } .raum canvas:active { cursor: grabbing; }
+.objekt h3 { margin-bottom: 8px; font-weight: 500; }
+.objekt:first-of-type { border-top: 0; }
+.vektorfeld { display: grid; grid-template-columns: 26px repeat(3, minmax(0, 1fr)); gap: 6px; align-items: center; margin-bottom: 8px; }
+.zahlrad { display: grid; grid-template-columns: 1fr minmax(26px, 1fr) 1fr; align-items: center; border: 1px solid var(--linie); border-radius: 6px; background: var(--papier); overflow: hidden; }
+.zahlrad output { text-align: center; font-weight: 750; font-variant-numeric: tabular-nums; }
+.zahlrad button { min-height: 44px; border: 0; background: none; font-size: 1.15rem; font-weight: 700; cursor: pointer; padding: 0; }
+.zahlrad button:hover { background: var(--marker); }
+.zahlrad button:focus-visible { outline-offset: -3px; }
 #toasts { position: fixed; right: 16px; bottom: 16px; display: grid; gap: 10px; z-index: 5; pointer-events: none; }
 .toast { background: var(--gelb); color: var(--auf-gelb); padding: 13px 20px; border-radius: 6px; box-shadow: 0 6px 20px #0004; animation: rein .3s; transition: opacity .4s; }
 .toast.weg { opacity: 0; }
@@ -310,6 +345,7 @@ nav a[aria-current] { box-shadow: inset 0 -4px var(--gelb); border-radius: 0; }
   .held { grid-template-columns: 1fr; padding: 24px 20px; }
   .heldplot { height: 260px; order: -1; }
   .werkzeuge, .themen.klein { grid-template-columns: 1fr 1fr; }
+  .stoffwahl { grid-template-columns: 1fr; }
   .themen { grid-template-columns: 1fr; padding: 4px 16px; }
   .themen:not(.klein) .thema:nth-child(2), .themen.klein .thema:nth-child(3) { border-top: 1px solid var(--linie); }
   .labor, .diskussion, .rekon { display: flex; flex-direction: column; align-items: stretch; gap: 14px; }
@@ -321,14 +357,15 @@ nav a[aria-current] { box-shadow: inset 0 -4px var(--gelb); border-radius: 0; }
   .bild { height: 230px; }
   .notenliste th, .notenliste td { padding: 9px 10px; }
 }
-@media (max-width: 385px) { nav a { font-size: .78rem; } }
+@media (max-width: 640px) { .themen.klein { grid-template-columns: 1fr; } .themen.klein .thema:nth-child(2) { border-top: 1px solid var(--linie); } }
 @media (max-width: 460px) {
   .kaestchen i { width: 11px; height: 11px; }
   .werkzeuge { gap: 10px; } .werkzeug { padding: 12px 12px 6px; } .werkzeug h2 { margin: 0 -12px 8px; padding: 0 12px 8px; font-size: 1.05rem; }
-  .themen.klein { grid-template-columns: 1fr; } .themen.klein .thema:nth-child(2) { border-top: 1px solid var(--linie); }
+
   .rang, .zeugnis { flex-direction: column; align-items: stretch; }
   .notenliste .kaestchen i { width: 8px; height: 12px; border-width: 1px; }
   .steckbrief { padding: 20px 20px 16px; }
 }
+@media (max-width: 385px) { nav a { font-size: .78rem; } .notenliste .kaestchen i { width: 7px; } .notenliste th, .notenliste td { padding: 9px 7px; } }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 @media print { .umschlag, .knopfreihe, #toasts { display: none; } }

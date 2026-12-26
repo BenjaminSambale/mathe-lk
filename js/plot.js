@@ -138,11 +138,12 @@ class Plot {
     this.male();
     this.opt.beiZeiger?.(this.zeiger);
     const k = this.inhalt.kurven.filter(k => k.name);
-    if (this.zeiger === null || !k.length) { this.tip.hidden = true; return; }
+    const eigen = this.zeiger === null ? null : this.opt.tipp?.(this.zeiger); // eigener Text, etwa für Säulen
+    if (this.zeiger === null || (!k.length && !eigen)) { this.tip.hidden = true; return; }
     this.tip.hidden = false;
     this.tip.replaceChildren();
     const kopf = document.createElement('div');
-    kopf.textContent = 'x = ' + Mathe.de(this.zeiger, 3);
+    kopf.textContent = eigen || 'x = ' + Mathe.de(this.zeiger, 3);
     this.tip.append(kopf);
     for (const q of k) {
       const z = document.createElement('div');
@@ -212,19 +213,26 @@ class Plot {
     const links = ay > 44;
     g.textAlign = links ? 'right' : 'left';
     for (let k = Math.ceil(y0 / ty); k * ty <= y1; k++) if (k && Y(k * ty) > 16 && Y(k * ty) < h - 12) { g.fillText(Mathe.de(k * ty, st(ty)), links ? ay - 6 : ay + 7, Y(k * ty)); belegt.push([links ? ay - 28 : ay + 5, Y(k * ty) - 8, 24, 16]); }
-    g.textAlign = 'right'; g.fillText('x', w - 5, ax > 20 ? ax - 13 : ax + 14);
-    g.textAlign = 'left'; g.fillText('y', ay + 9 < w - 10 ? ay + 9 : ay - 16, 8);
+    g.textAlign = 'right'; g.fillText(this.opt.achsen?.[0] || 'x', w - 5, ax > 20 ? ax - 13 : ax + 14);
+    g.textAlign = 'left'; g.fillText(this.opt.achsen?.[1] || 'y', ay + 9 < w - 10 ? ay + 9 : ay - 16, 8);
 
     const I = this.inhalt;
-    /* Fläche unter dem Graphen */
-    if (I.flaeche) {
-      const { f, a, b, farbe } = I.flaeche;
-      const l = Math.min(a, b), r = Math.max(a, b), n = 160;
-      g.beginPath();
-      g.moveTo(X(l), Y(0));
-      for (let i = 0; i <= n; i++) { const x = l + (r - l) * i / n, y = f(x); g.lineTo(X(x), this.klemme(Y(Number.isFinite(y) ? y : 0))); }
-      g.lineTo(X(r), Y(0));
-      g.globalAlpha = 0.22; g.fillStyle = F(farbe); g.fill(); g.globalAlpha = 1;
+    if (I.koerper) this.koerper(I.koerper, F);
+    if (I.flaeche) this.flaeche(I.flaeche, F, schrift);
+    /* Rechtecke der Unter- und Obersumme */
+    for (const r of I.rechtecke || []) {
+      const x = X(r.a), y = Math.min(Y(r.y), Y(0)), b = X(r.b) - x, hoehe = Math.abs(Y(r.y) - Y(0));
+      g.globalAlpha = r.nurRand ? 1 : 0.3; g.fillStyle = g.strokeStyle = F(r.farbe); g.lineWidth = 1.2;
+      if (!r.nurRand) g.fillRect(x, y, b, hoehe);
+      g.globalAlpha = 1; g.strokeRect(x, y, b, hoehe);
+    }
+    /* Säulen eines Histogramms, Breite 1 */
+    for (const b of I.balken || []) {
+      const px = X(b.x - 0.5), br = X(b.x + 0.5) - px, luft = br > 6 ? 1 : 0, y = Y(b.y);
+      if (px + br < 0 || px > w || Y(0) - y < 0.4) continue;
+      g.fillStyle = F(b.farbe || '--f0'); g.globalAlpha = b.blass ? 0.45 : 1;
+      g.beginPath(); g.roundRect(px + luft, y, br - 2 * luft, Y(0) - y, [Math.min(4, br / 4), Math.min(4, br / 4), 0, 0]); g.fill();
+      g.globalAlpha = 1;
     }
     /* Ortskurve als Punktspur */
     if (I.spur.length) {
@@ -282,6 +290,46 @@ class Plot {
       }
     }
   }
+  /* Fläche zwischen f und g (sonst x-Achse) von a bis b. Oberhalb blau mit Plus, unterhalb rot mit Minus; einfarbig: ohne Vorzeichen */
+  flaeche({ f, g: u, a, b, einfarbig }, F, schrift) {
+    const g = this.g, l = Math.min(a, b), r = Math.max(a, b), n = 300, unten = u || (() => 0), P = [];
+    if (r - l < 1e-9) return;
+    for (let i = 0; i <= n; i++) { const x = l + (r - l) * i / n, y = f(x), v = unten(x); if (Number.isFinite(y) && Number.isFinite(v)) P.push([this.X(x), this.klemme(this.Y(y)), this.klemme(this.Y(v))]); }
+    for (const vz of [1, -1]) {
+      g.beginPath();
+      P.forEach(([x, y, v], i) => { const q = vz > 0 ? Math.min(y, v) : Math.max(y, v); i ? g.lineTo(x, q) : g.moveTo(x, q); });
+      for (let i = P.length - 1; i >= 0; i--) g.lineTo(P[i][0], P[i][2]);
+      g.globalAlpha = 0.26; g.fillStyle = F(vz > 0 || einfarbig ? '--f0' : '--rot'); g.fill(); g.globalAlpha = 1;
+    }
+    if (einfarbig) return;
+    g.font = '700 22px ' + schrift; g.textAlign = 'center'; g.textBaseline = 'middle';
+    for (let i = 0; i < P.length;) { // ein Zeichen je zusammenhängendem Stück
+      const s = P[i][1] < P[i][2] ? 1 : -1; let j = i, best = i, sum = 0, mx = 0;
+      while (j < P.length && (P[j][1] < P[j][2] ? 1 : -1) === s) { const d = Math.abs(P[j][1] - P[j][2]); sum += d; mx += d * j; j++; }
+      if (sum) best = Math.round(mx / sum); // Schwerpunkt des Stücks
+      const y0 = Math.max(0, Math.min(this.h, P[best][1])), h = Math.abs(y0 - P[best][2]);
+      if (P[Math.min(j, P.length - 1)][0] - P[i][0] > 26 && h > 30) { g.fillStyle = F(s > 0 ? '--f0' : '--rot'); g.fillText(s > 0 ? '+' : '−', Math.max(P[i][0] + 12, Math.min(P[j - 1][0] - 12, P[best][0])), P[best][2] + (y0 - P[best][2]) * 0.45); }
+      i = j;
+    }
+  }
+  /* Rotationskörper als Schrägansicht: Mantel mit Glanz, vorn die Schnittfläche. g = innerer Radius */
+  koerper({ f, g: innen, a, b }, F) {
+    const g = this.g, l = Math.min(a, b), r = Math.max(a, b), n = 200, R = [], y0 = this.Y(0);
+    for (let i = 0; i <= n; i++) { const x = l + (r - l) * i / n, y = Math.abs(f(x)); R.push([this.X(x), Number.isFinite(y) ? Math.min(y * this.sy, 2 * this.h) : 0, innen ? Math.min(Math.abs(innen(x)) * this.sy, 2 * this.h) : 0]); }
+    const max = Math.max(...R.map(q => q[1]), 1), farbe = F('--f0'), flach = 0.22;
+    const v = g.createLinearGradient(0, y0 - max, 0, y0 + max);
+    v.addColorStop(0, farbe); v.addColorStop(0.35, F('--glanz')); v.addColorStop(1, farbe);
+    const ell = ([x, q], rad = q) => g.ellipse(x, y0, Math.max(rad * flach, 0.01), Math.max(rad, 0.01), 0, 0, 2 * Math.PI);
+    g.globalAlpha = 0.8; g.fillStyle = v;
+    g.beginPath(); ell(R[0]); g.fill();
+    g.beginPath(); R.forEach(([x, q], i) => i ? g.lineTo(x, y0 - q) : g.moveTo(x, y0 - q)); for (let i = n; i >= 0; i--) g.lineTo(R[i][0], y0 + R[i][1]); g.fill();
+    g.globalAlpha = 0.35; g.strokeStyle = farbe; g.lineWidth = 1;
+    for (let i = 0; i <= n; i += 20) { g.beginPath(); g.ellipse(R[i][0], y0, Math.max(R[i][1] * flach, 0.01), Math.max(R[i][1], 0.01), 0, -Math.PI / 2, Math.PI / 2); g.stroke(); }
+    g.globalAlpha = 1; g.fillStyle = F('--papier'); g.beginPath(); ell(R[n]); g.fill();
+    g.globalAlpha = 0.55; g.fillStyle = farbe; g.beginPath(); ell(R[n]); if (innen) ell(R[n], R[n][2]); g.fill('evenodd');
+    g.globalAlpha = 1; g.strokeStyle = farbe; g.lineWidth = 2; g.beginPath(); ell(R[n]); g.stroke();
+    if (innen) { g.beginPath(); ell(R[n], R[n][2]); g.stroke(); }
+  }
   klemme(y) { return Math.max(-2 * this.h, Math.min(3 * this.h, y)); }
 
   frei_(r, belegt) {
@@ -311,7 +359,11 @@ class Plot {
     const g = this.g;
     g.font = 'italic 700 17px ' + schrift;
     const b = g.measureText(k.name).width;
+    if (k.nameBei !== undefined) { // feste Stelle, etwa am Hochpunkt
+      const r = [this.X(k.nameBei) - b / 2, this.Y(k.f(k.nameBei)) - 26, b, 20]; belegt.push(r); this.schreibe(k.name, r, F, F(k.farbe)); return;
+    }
     for (let p = this.w - 60; p > 30; p -= 14) {
+      if (this.x(p) < (k.von ?? -Infinity) || this.x(p) > (k.bis ?? Infinity)) continue;
       const y = this.Y(k.f(this.x(p)));
       if (!Number.isFinite(y) || y < 24 || y > this.h - 24) continue;
       for (const r of [[p + 8, y - 24, b, 20], [p - b - 10, y - 24, b, 20], [p + 8, y + 5, b, 20]]) if (this.frei_(r, belegt)) {

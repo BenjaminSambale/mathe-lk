@@ -1,10 +1,10 @@
 'use strict';
 /* Seiten, Navigation, Aufgabenblatt */
 (() => {
-  const { el, tx, satz, kopf, kaestchen, Felder, regler, spruch } = UI;
+  const { el, tx, satz, kopf, kaestchen, Felder, regler, spruch, meldung } = UI;
   const R = String.raw, haupt = document.getElementById('inhalt');
   const thema = id => Aufgaben.themen.find(t => t.id === id);
-  const Q1 = Aufgaben.themen.filter(t => t.bereich === 'q1'), SPAETER = Aufgaben.themen.filter(t => t.bereich !== 'q1');
+  const stoff = () => Aufgaben.themen.filter(t => Stand.dran(t.id));
   const w = Aufgaben.w;
 
   /* ---------- Aufgabenblatt mit Korrekturrand ---------- */
@@ -21,9 +21,13 @@
     if (a.bild) {
       const box = el('div.bild');
       main.append(box);
-      plot = new Plot(box, { fest: true, name: 'Graph von ' + a.bild.name });
-      plot.ansicht(...a.bild.sicht);
-      plot.zeige({ kurven: [{ f: a.bild.f, farbe: a.bild.farbe, name: a.bild.name, dick: 3 }] });
+      plot = new Plot(box, { fest: true, name: 'Graph von ' + a.bild.name, achsen: a.bild.achsen });
+      plot.ansicht(...a.bild.sicht, a.bild.frei);
+      const { f, balken, flaeche, mehr = [], von, bis, farbe, name, nameBei } = a.bild;
+      plot.zeige({
+        kurven: [...(f ? [{ f, farbe, name, nameBei, dick: 3, von, bis }] : []), ...mehr.map(k => ({ dick: 3, ...k }))],
+        balken: balken?.map((y, x) => ({ x, y })), flaeche: flaeche ? { f, ...flaeche } : null,
+      });
     }
     let zeilen = [];
     if (a.rot) {
@@ -71,12 +75,48 @@
     const s = stufe || null, t = l => l.length ? l : liste;
     return Aufgaben.neu(t(liste.filter(([th, g]) => s ? g[0] === s : STUFEN(Stand.np(th.id)).includes(g[0]))));
   }
-  /* Q1-Thema mit dem größten Bedarf */
+  /* Je wichtiger das Thema und je weniger Notenpunkte, desto größer der Bedarf */
   const bedarf = t => t.gewicht * (16 - Stand.np(t.id));
+
+  /* ---------- Stoffauswahl ---------- */
+  /* Kurzfassung: vollständige Blöcke mit Namen, angefangene mit Anzahl */
+  function stoffText() {
+    const teile = Aufgaben.BLOECKE.map(b => [b, b.themen.filter(Stand.dran).length]).filter(([, n]) => n);
+    if (teile.length === Aufgaben.BLOECKE.length && teile.every(([b, n]) => n === b.themen.length)) return 'alles bis zum Abitur';
+    return teile.map(([b, n]) => n === b.themen.length ? b.name : `${b.name} (${n} von ${b.themen.length})`).join('; ');
+  }
+  const stoffZeile = () => el('p.stoffzeile', {}, el('b', {}, 'Dein Stoff: '), stoffText() + '. ', el('a', { href: '#/stoff' }, 'Ändern'));
+
+  function stoffSeite() {
+    const setze = l => { if (!l.length) { meldung('Ein Thema muss bleiben', 'Ganz ohne Mathe geht es hier nicht.'); male(); return; } Stand.setze('stoff', Aufgaben.themen.map(t => t.id).filter(id => l.includes(id))); male(); };
+    const box = el('div.stoffwahl'), zahl = el('p.leise', { role: 'status' });
+    function male() {
+      const s = Stand.s.stoff;
+      zahl.textContent = `${s.length} von ${Aufgaben.themen.length} Themen ausgewählt, wird automatisch gespeichert`;
+      box.replaceChildren(...[...new Set(Aufgaben.BLOECKE.map(b => b.gebiet))].map(g => el('section.karte', {}, el('h2', {}, g), Aufgaben.BLOECKE.filter(b => b.gebiet === g).map(b => {
+        const n = b.themen.filter(id => s.includes(id)).length, kopfbox = el('input', { type: 'checkbox', checked: n === b.themen.length, onchange: e => setze(e.target.checked ? [...s, ...b.themen] : s.filter(id => !b.themen.includes(id))) });
+        kopfbox.indeterminate = n > 0 && n < b.themen.length;
+        return el('fieldset', {}, el('legend', {}, el('label.schalter', {}, kopfbox, el('b', {}, b.name))), b.themen.map(id => el('label.schalter', {}, el('input', { type: 'checkbox', checked: s.includes(id), 'data-id': id, onchange: e => { setze(e.target.checked ? [...s, id] : s.filter(x => x !== id)); box.querySelector(`[data-id=${id}]`)?.focus(); } }), el('span', {}, thema(id).name))));
+      }))));
+    }
+    haupt.append(kopf('Was hattet ihr schon?', 'Der Lehrplan schreibt keine Reihenfolge vor, jede Schule macht es etwas anders. Hak ab, was dran war. Empfehlungen, Rotstift und Probe-LK richten sich danach.'),
+      el('div.knopfreihe', {}, el('button.knopf', { type: 'button', onclick: () => setze(Aufgaben.BLOECKE[0].themen) }, 'Nur Ableitung und Kurven'), el('button.knopf', { type: 'button', onclick: () => setze(Aufgaben.themen.map(t => t.id)) }, 'Alles'), el('a.knopf.haupt', { href: '#/' }, 'Fertig')), zahl, box);
+    male();
+  }
+
+  /* ---------- Labore ---------- */
+  const LABORE = [['kurven', 'Kurvenlabor', () => Labor], ['flaechen', 'Flächenlabor', () => Flaechen], ['raum', 'Raumlabor', () => Raum], ['zufall', 'Zufallslabor', () => Zufall]];
+  function laborSeite(art = 'kurven') {
+    const l = LABORE.find(q => q[0] === art);
+    if (!l) return fehlt();
+    haupt.append(el('header.seitenkopf.laborkopf', {}, el('h1', { tabindex: '-1' }, l[1]),
+      el('div.auswahl', { role: 'navigation', 'aria-label': 'Labore' }, LABORE.map(([k, t]) => el('a' + (k === art ? '.aktiv' : ''), { href: '#/labor/' + k, 'aria-current': k === art ? 'page' : null }, t.replace(/s?labor$/, ''))))));
+    return l[2]().seite(haupt);
+  }
 
   /* ---------- Seiten ---------- */
   function uebersicht() {
-    const s = Stand.s, r = Stand.rang(), dran = [...Q1].sort((a, b) => bedarf(b) - bedarf(a))[0], neu = !s.punkte;
+    const s = Stand.s, r = Stand.rang(), sortiert = stoff().sort((a, b) => bedarf(b) - bedarf(a)), dran = sortiert[0], neu = !s.punkte;
     const plotBox = el('div.heldplot'), fall = el('p.fall');
     const reg = regler({ name: 'a', min: -2, max: 4, schritt: 0.1, wert: 1.5 }, zeig);
     haupt.append(el('section.held', {},
@@ -94,7 +134,7 @@
     zeig(1.5);
 
     const zeile = (t, gross) => el('a.thema' + (gross ? '.gross' : ''), { href: '#/thema/' + t.id }, el('h3', {}, t.name), t.stolper ? el('p', {}, t.stolper) : null, el('div.np', {}, kaestchen(Stand.np(t.id)), el('span', {}, Stand.np(t.id) + ' NP')));
-    const schwer = Q1.filter(t => t.gewicht >= 3).sort((a, b) => b.gewicht - a.gewicht), rest = Q1.filter(t => t.gewicht < 3);
+    const oben = sortiert.slice(0, 5), rest = stoff().filter(t => !oben.includes(t)), offen = Aufgaben.themen.filter(t => !Stand.dran(t.id));
     haupt.append(
       el('section.werkzeuge', { 'aria-label': 'Üben' }, [
         ['#/diskussion', 'Kurvendiskussion', 'Sieben Schritte, 21 Punkte, am Ende zeichnet sich der Graph.'],
@@ -102,9 +142,9 @@
         ['#/rotstift', 'Rotstift', 'Finde den Fehler in der Rechnung. Endlich mal andersrum.'],
         ['#/runde', 'Probe-LK', 'Sechs gemischte Aufgaben, Note am Schluss.'],
       ].map(([h, t, p]) => el('a.werkzeug', { href: h }, el('h2', {}, t), el('p', {}, p)))),
-      el('section', {}, el('h2', {}, 'Hier bleiben die meisten Punkte liegen'), el('div.themen', {}, schwer.map(t => zeile(t, true)))),
-      el('section', {}, el('h2', {}, 'Auch Stoff in Q1'), el('div.themen', {}, rest.map(t => zeile(t)))),
-      el('section', {}, el('h2', {}, 'Kommt später im Kurs'), el('div.themen.klein', {}, SPAETER.map(t => zeile(t)))),
+      el('section', {}, stoffZeile(), el('h2', {}, 'Hier holst du gerade am meisten raus'), el('div.themen', {}, oben.map(t => zeile(t, true)))),
+      rest.length ? el('section', {}, el('h2', {}, 'Der Rest von deinem Stoff'), el('div.themen', {}, rest.map(t => zeile(t)))) : '',
+      offen.length ? el('section', {}, el('h2', {}, 'Noch nicht dran'), el('p.leise', {}, 'Reinschauen geht jederzeit. In Rotstift und Probe-LK kommen diese Themen erst, wenn du sie zu deinem Stoff nimmst.'), el('div.themen.klein', {}, offen.map(t => zeile(t)))) : '',
     );
     if (!neu) haupt.querySelector('.held > div').prepend(el('p.stand', {}, `${UI.punkteText(s.punkte)}, Rang „${r.name}“` + (r.naechster ? `, noch ${r.fehlt} bis „${r.naechster}“` : '')));
     return () => plot.beob.disconnect();
@@ -123,28 +163,31 @@
       el('div.auswahl', { role: 'group', 'aria-label': 'Schwierigkeit' }, [0, ...da].map(s => el('button' + (s ? '' : '.aktiv'), { type: 'button', 'aria-pressed': String(!s), onclick: e => { stufe = s; for (const b of e.currentTarget.parentNode.children) { const an = b === e.currentTarget; b.classList.toggle('aktiv', an); b.setAttribute('aria-pressed', String(an)); } neu(); } }, ['passend', 'leicht', 'mittel', 'schwer'][s]))),
       box);
     if (id === 'rek') haupt.append(el('p.hinweis', {}, 'Ganze Steckbriefe mit Gleichungssystem gibt es unter ', el('a', { href: '#/rekon' }, 'Rekonstruktion'), '.'));
-    if (id === 'krit') haupt.append(el('p.hinweis', {}, 'Alle Schritte am Stück übst du in der ', el('a', { href: '#/diskussion' }, 'Kurvendiskussion'), '.'));
+    if (id === 'krit' || id === 'ewachs') haupt.append(el('p.hinweis', {}, 'Alle Schritte am Stück übst du in der ', el('a', { href: '#/diskussion' }, 'Kurvendiskussion'), '.'));
+    const lab = LABORE.find(([k]) => ({ kurven: ['sym', 'mono', 'schar', 'trig'], flaechen: ['int', 'flae', 'rotk', 'stamm'], raum: ['vek', 'ger', 'ebene', 'lage', 'abst'], zufall: ['bin', 'sig', 'norm'] })[k].includes(id));
+    if (lab) haupt.append(el('p.hinweis', {}, 'Zum Ausprobieren: ', el('a', { href: '#/labor/' + lab[0] }, lab[1]), '.'));
+    if (!Stand.dran(id)) haupt.append(el('p.hinweis', {}, 'Dieses Thema gehört noch nicht zu deinem Stoff. ', el('button.link', { type: 'button', onclick: e => { Stand.setze('stoff', Aufgaben.themen.map(t => t.id).filter(x => x === id || Stand.dran(x))); e.target.parentNode.textContent = 'Gehört jetzt zu deinem Stoff.'; } }, 'Dazunehmen')));
     zeigNp(); neu();
     return () => akt?.ab();
   }
 
   function rotstift() {
-    const alle = Aufgaben.alle((t, g) => g[2] === 'rot'), box = el('div'), zahl = el('p.leise');
+    const alle = Aufgaben.alle((t, g) => g[2] === 'rot' && Stand.dran(t.id)), box = el('div'), zahl = el('p.leise');
     const zeig = () => { zahl.textContent = `Bisher gefunden: ${Stand.s.rot}`; };
     const neu = () => {
       const m = Math.max(...alle.map(([t]) => bedarf(t))), l = alle.filter(([t]) => Math.random() < 0.35 + 0.65 * bedarf(t) / m), b = blatt(Aufgaben.neu(l.length > 5 ? l : alle), neu);
       b.ergebnis = zeig; box.replaceChildren(b);
     };
-    haupt.append(kopf('Rotstift', 'Jede Rechnung enthält genau einen ersten Fehler, alles danach sind Folgefehler. Solche Fehler passieren wirklich, auch den Besten. Tipp die Zeile an.'), zahl, box);
+    haupt.append(kopf('Rotstift', 'Jede Rechnung enthält genau einen ersten Fehler, alles danach sind Folgefehler. Solche Fehler passieren wirklich, auch den Besten. Tipp die Zeile an.'), stoffZeile(), zahl, box);
     zeig(); neu();
   }
 
   function runde() {
     const N = 6, erg = [];
     const box = el('div'), leiste = el('ol.rundenleiste', { 'aria-label': 'Fortschritt der Runde' }, Array.from({ length: N }, (_, i) => el('li', {}, String(i + 1))));
-    haupt.append(kopf('Probe-LK', 'Sechs Aufgaben quer durch Q1. Themen mit wenig Notenpunkten kommen öfter dran.'), leiste, box);
+    haupt.append(kopf('Probe-LK', 'Sechs Aufgaben quer durch deinen Stoff. Themen mit wenig Notenpunkten kommen öfter dran.'), stoffZeile(), leiste, box);
     const topf = [];
-    { const l = [...Q1]; while (topf.length < N) { const s = l.reduce((a, t) => a + bedarf(t), 0); let r = Math.random() * s, i = 0; while ((r -= bedarf(l[i])) > 0 && i < l.length - 1) i++; topf.push(l.splice(i, 1)[0]); } }
+    { let l = []; while (topf.length < N) { if (!l.length) l = stoff(); const s = l.reduce((a, t) => a + bedarf(t), 0); let r = Math.random() * s, i = 0; while ((r -= bedarf(l[i])) > 0 && i < l.length - 1) i++; topf.push(l.splice(i, 1)[0]); } }
     const neu = () => {
       const i = erg.length;
       if (i === N) return schluss();
@@ -185,7 +228,7 @@
     const meld = el('p.meldung', { role: 'status' });
     const datei = el('input', { type: 'file', accept: '.json,application/json', hidden: true, onchange: async e => {
       const f = e.target.files[0]; if (!f) return;
-      try { Stand.uebernehme(await f.text()); zeige(); UI.meldung('Lernstand geladen'); } catch (err) { meld.textContent = err.message; }
+      try { Stand.uebernehme(await f.text()); zeige(); meldung('Lernstand geladen'); } catch (err) { meld.textContent = err.message; }
       e.target.value = '';
     } });
     const sichern = () => {
@@ -193,7 +236,7 @@
       document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
     };
     const loeschen = el('button.link.gefahr', { type: 'button', onclick: () => {
-      if (loeschen.dataset.sicher) { Stand.loesche(); zeige(); UI.meldung('Alles auf Anfang'); return; }
+      if (loeschen.dataset.sicher) { Stand.loesche(); zeige(); meldung('Alles auf Anfang'); return; }
       loeschen.dataset.sicher = 'ja'; loeschen.textContent = 'Wirklich alles löschen? Noch einmal tippen.';
       setTimeout(() => { delete loeschen.dataset.sicher; loeschen.textContent = 'Fortschritt löschen'; }, 5000);
     } }, 'Fortschritt löschen');
@@ -202,7 +245,7 @@
         el('div.weit', {}, el('h2', {}, r.name), el('div.balken', { role: 'img', 'aria-label': r.naechster ? `Noch ${r.fehlt} Punkte bis zum nächsten Rang` : 'Höchster Rang' }, el('i', { style: `width:${Math.round(r.anteil * 100)}%` })),
           el('p', {}, r.naechster ? `Noch ${r.fehlt} Punkte bis „${r.naechster}“.` : 'Mehr geht nicht. Du bist nach oben unbeschränkt.'), el('p', {}, n > 1 ? `${n} Tage am Stück geübt.` : n === 1 ? 'Heute oder gestern geübt. Morgen wird daraus eine Serie.' : 'Heute noch nicht geübt.'))),
       el('section', {}, el('h2', {}, 'Punkte der letzten 14 Tage'), lernkurve()),
-      el('section', {}, el('h2', {}, 'Notenpunkte'), el('table.notenliste', {}, el('tbody', {}, [...Q1, ...SPAETER.filter(t => s.themen[t.id])].map(t => el('tr', {}, el('th', { scope: 'row' }, el('a', { href: '#/thema/' + t.id }, t.name)), el('td', {}, kaestchen(Stand.np(t.id))), el('td.zahl', {}, String(Stand.np(t.id)))))))),
+      el('section', {}, el('h2', {}, 'Notenpunkte'), el('table.notenliste', {}, el('tbody', {}, Aufgaben.themen.filter(t => Stand.dran(t.id) || s.themen[t.id]).map(t => el('tr', {}, el('th', { scope: 'row' }, el('a', { href: '#/thema/' + t.id }, t.name)), el('td', {}, kaestchen(Stand.np(t.id))), el('td.zahl', {}, String(Stand.np(t.id)))))))),
       el('section', {}, el('h2', {}, 'Bienchen'), el('ul.bienchen', {}, Stand.BIENCHEN.map(([id, name, text]) => { const d = s.bienchen[id]; return el('li' + (d ? '.da' : ''), {}, el('span', { html: UI.biene }), el('b', {}, name), el('p', {}, text), d ? el('small', {}, d.split('-').reverse().map(Number).join('.')) : null); }))),
       el('section', {}, el('h2', {}, 'Sichern'), el('p', {}, Stand.speicherbar ? 'Dein Fortschritt wird automatisch in diesem Browser gespeichert. Für ein anderes Gerät oder zur Sicherheit gibt es ihn als Datei.' : 'Dieser Browser speichert gerade nichts (privates Fenster?). Sichere deinen Fortschritt als Datei, bevor du die Seite schließt.'),
         el('div.knopfreihe', {}, el('button.knopf', { type: 'button', onclick: sichern }, 'Als Datei sichern'), el('button.knopf', { type: 'button', onclick: () => datei.click() }, 'Aus Datei laden'), datei, loeschen), meld),
@@ -213,7 +256,7 @@
   function fehlt() { haupt.append(kopf('Diese Seite gibt es nicht'), el('p', {}, el('a', { href: '#/' }, 'Zur Übersicht'))); }
 
   /* ---------- Navigation ---------- */
-  const SEITEN = { '': uebersicht, labor: () => Labor.seite(haupt), diskussion: () => Diskussion.seite(haupt), rekon: () => Rekon.seite(haupt), rotstift, runde, fortschritt, thema: themaSeite };
+  const SEITEN = { '': uebersicht, labor: laborSeite, stoff: stoffSeite, diskussion: () => Diskussion.seite(haupt), rekon: () => Rekon.seite(haupt), rotstift, runde, fortschritt, thema: themaSeite };
   let raeum = null, erste = true;
   function zeige() {
     const [, s = '', arg] = (location.hash || '#/').split('/');

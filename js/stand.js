@@ -3,8 +3,8 @@
 const Stand = (() => {
   const KEY = 'mathe-lk-stand';
   const RANG = [[0, 'Ursprung'], [100, 'Positiver Anstieg'], [300, 'Linkskurve'], [700, 'Lokales Maximum'], [1500, 'Globales Maximum'], [3000, 'Unbeschränkt']];
-  const leer = () => ({ v: 1, punkte: 0, tage: {}, themen: {}, missionen: {}, bienchen: {}, reihe: 0, besteReihe: 0, disk: 0, diskGlatt: 0, rekon: 0, rekonGlatt: 0, rot: 0, jagd: 0, runden: 0, ansicht: 'auto' });
-  const ZAEHLER = ['punkte', 'reihe', 'besteReihe', 'disk', 'diskGlatt', 'rekon', 'rekonGlatt', 'rot', 'jagd', 'runden'];
+  const leer = () => ({ v: 1, punkte: 0, tage: {}, themen: {}, missionen: {}, bienchen: {}, reihe: 0, besteReihe: 0, disk: 0, diskGlatt: 0, rekon: 0, rekonGlatt: 0, rot: 0, jagd: 0, runden: 0, kugeln: 0, stoff: [...Aufgaben.BLOECKE[0].themen], ansicht: 'auto' });
+  const ZAEHLER = ['punkte', 'reihe', 'besteReihe', 'disk', 'diskGlatt', 'rekon', 'rekonGlatt', 'rot', 'jagd', 'runden', 'kugeln'];
   const hoerer = [];
   let speicherbar = true;
 
@@ -22,6 +22,8 @@ const Stand = (() => {
     for (const [m, p] of Object.entries(o.missionen || {})) if (/^[a-z0-9]+$/.test(m)) s.missionen[m] = num(p);
     for (const [b, t] of Object.entries(o.bienchen || {})) if (/^[a-z]+$/.test(b) && /^\d{4}-\d\d-\d\d$/.test(t)) s.bienchen[b] = t;
     if (['auto', 'heft', 'tafel'].includes(o.ansicht)) s.ansicht = o.ansicht;
+    const stoff = Array.isArray(o.stoff) ? Aufgaben.themen.map(t => t.id).filter(id => o.stoff.includes(id)) : [];
+    if (stoff.length) s.stoff = stoff;
     return s;
   }
   function lade() {
@@ -50,6 +52,7 @@ const Stand = (() => {
     return n;
   }
 
+  const missionen = art => Object.keys(s.missionen).filter(m => m[0] === art).length;
   const BIENCHEN = [
     ['erste', 'Erster Anstieg', 'Löse deine erste Aufgabe.', () => Object.values(s.themen).some(t => t.richtig)],
     ['rotstift', 'Rotstift', 'Finde 10 Fehler in fremden Rechnungen.', () => s.rot >= 10],
@@ -57,12 +60,15 @@ const Stand = (() => {
     ['baumeister', 'Baumeister', 'Schaffe 5 Rekonstruktionen.', () => s.rekon >= 5],
     ['sattelfest', 'Sattelfest', 'Schaffe eine Kurvendiskussion ohne Fehlversuch.', () => s.diskGlatt >= 1],
     ['jaeger', 'Kurvenjäger', 'Triff im Kurvenlabor 5 Zielkurven.', () => s.jagd >= 5],
-    ['mission', 'Alle Regler im Griff', 'Erfülle 8 Missionen im Kurvenlabor.', () => Object.keys(s.missionen).length >= 8],
+    ['mission', 'Alle Regler im Griff', 'Erfülle 8 Missionen im Kurvenlabor.', () => missionen('m') >= 8],
     ['monoton', 'Streng monoton', '10 richtige Antworten in Folge.', () => s.besteReihe >= 10],
     ['stetig', 'Stetig', 'Übe an 5 Tagen hintereinander.', () => tageAmStueck() >= 5],
     ['fuenfzehn', 'Fünfzehn Punkte', 'Erreiche 15 Notenpunkte in einem Thema.', () => Object.keys(s.themen).some(t => np(t) === 15)],
-    ['rundum', 'Rundumblick', 'Löse in jedem Q1-Thema mindestens eine Aufgabe.', () => Aufgaben.themen.filter(t => t.bereich === 'q1').every(t => s.themen[t.id]?.richtig)],
+    ['rundum', 'Rundumblick', 'Löse in jedem Thema deiner Stoffauswahl mindestens eine Aufgabe (ab 8 Themen).', () => s.stoff.length >= 8 && s.stoff.every(id => s.themen[id]?.richtig)],
     ['probe', 'Generalprobe', 'Schließ 3 gemischte Runden ab.', () => s.runden >= 3],
+    ['flaeche', 'Flächendeckend', 'Erfülle 4 Missionen im Flächenlabor.', () => missionen('f') >= 4],
+    ['raum', 'Raumfahrt', 'Erfülle 4 Missionen im Raumlabor.', () => missionen('r') >= 4],
+    ['kugeln', 'Kugelsicher', 'Lass im Zufallslabor 1000 Kugeln fallen.', () => s.kugeln >= 1000],
   ];
 
   /* Punkte gutschreiben (Zahl oder Funktion, die nach aendere ausgewertet wird). Rückgabe: was neu erreicht wurde */
@@ -95,6 +101,7 @@ const Stand = (() => {
   return {
     get s() { return s; }, get speicherbar() { return speicherbar; },
     RANG, BIENCHEN, heute, rang, np, tageAmStueck, buche, wertung,
+    dran: id => s.stoff.includes(id),
     beiAenderung: h => hoerer.push(h),
     setze: (k, v) => { s[k] = v; sichere(); },
     datei: () => JSON.stringify(s, null, 1),

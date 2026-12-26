@@ -40,7 +40,7 @@ const Aufgaben = (() => {
   /* ================= Q1: Schwerpunkte ================= */
 
   const sym = {
-    id: 'sym', name: 'Symmetrie und Grenzverhalten', bereich: 'q1', gewicht: 2,
+    id: 'sym', name: 'Symmetrie und Grenzverhalten', gewicht: 2,
     stolper: 'Der höchste Exponent allein entscheidet nicht über die Symmetrie.',
     merk: [
       R`Achsensymmetrie zur y-Achse: $f(-x)=f(x)$. Bei ganzrationalen Funktionen: <b>nur</b> gerade Exponenten.`,
@@ -136,7 +136,7 @@ const Aufgaben = (() => {
   }
 
   const rate = {
-    id: 'rate', name: 'Änderungsrate und h-Methode', bereich: 'q1', gewicht: 1,
+    id: 'rate', name: 'Änderungsrate und h-Methode', gewicht: 1,
     stolper: 'Beim Quadrieren von x₀ + h gehört der gemischte Term 2·x₀·h dazu.',
     merk: [
       R`Mittlere Änderungsrate auf $[a;b]$: $\frac{f(b)-f(a)}{b-a}$, das ist der Anstieg der Sekante.`,
@@ -230,7 +230,7 @@ const Aufgaben = (() => {
   };
 
   const mono = {
-    id: 'mono', name: 'Monotonie und Krümmung', bereich: 'q1', gewicht: 3,
+    id: 'mono', name: 'Monotonie und Krümmung', gewicht: 3,
     stolper: 'Die Intervallgrenzen sind genau die Nullstellen von f′, mit Vorzeichen.',
     merk: [
       R`$f'(x)>0$ auf $I$: $f$ ist dort streng monoton steigend. $f'(x)<0$: streng monoton fallend.`,
@@ -310,7 +310,7 @@ const Aufgaben = (() => {
   };
 
   const krit = {
-    id: 'krit', name: 'Extrem- und Wendepunkte', bereich: 'q1', gewicht: 3,
+    id: 'krit', name: 'Extrem- und Wendepunkte', gewicht: 3,
     stolper: 'f′ = 0 und f″ = 0 heißt „noch nicht entschieden“, nicht „kein Extremum“.',
     merk: [
       R`Notwendig für eine Extremstelle: $f'(x_E)=0$. Hinreichend: zusätzlich $f''(x_E)\neq0$. Bei $f''(x_E)<0$ Hochpunkt, bei $f''(x_E)>0$ Tiefpunkt.`,
@@ -396,7 +396,7 @@ const Aufgaben = (() => {
   };
 
   const tang = {
-    id: 'tang', name: 'Tangente, Normale, Winkel', bereich: 'q1', gewicht: 3,
+    id: 'tang', name: 'Tangente, Normale, Winkel', gewicht: 3,
     stolper: 'CAS auf Gradmaß stellen, und beim Schnittwinkel ist minus minus plus.',
     merk: [
       R`Tangente in $P(x_0\,|\,f(x_0))$: $m=f'(x_0)$, dann $P$ in $y=mx+n$ einsetzen und nach $n$ auflösen. Also $n=f(x_0)-m\cdot x_0$.`,
@@ -498,7 +498,7 @@ const Aufgaben = (() => {
   };
 
   const rek = {
-    id: 'rek', name: 'Steckbriefaufgaben', bereich: 'q1', gewicht: 4,
+    id: 'rek', name: 'Steckbriefaufgaben', gewicht: 4,
     stolper: 'Vier Unbekannte brauchen vier Gleichungen. Bleibt im CAS ein c übrig, fehlt eine Bedingung.',
     merk: [
       R`Funktion $n$-ten Grades: $n+1$ Unbekannte, also $n+1$ Gleichungen. Symmetrie zum Ursprung oder zur y-Achse spart Unbekannte.`,
@@ -599,7 +599,7 @@ const Aufgaben = (() => {
   };
 
   const regeln = {
-    id: 'regeln', name: 'Ketten- und Produktregel', bereich: 'q1', gewicht: 2,
+    id: 'regeln', name: 'Ketten- und Produktregel', gewicht: 2,
     stolper: 'Produkt: u·v. Verkettung: u von v. Beides sieht ähnlich aus und wird ganz anders abgeleitet.',
     merk: [
       R`Potenzregel: $(x^r)'=r\cdot x^{r-1}$, auch für negative und gebrochene $r$. Vorher umschreiben: $\frac{5}{x^3}=5x^{-3}$, $\sqrt{x}=x^{\frac12}$.`,
@@ -711,7 +711,7 @@ const Aufgaben = (() => {
   };
 
   const schar = {
-    id: 'schar', name: 'Funktionsscharen', bereich: 'q1', gewicht: 3,
+    id: 'schar', name: 'Funktionsscharen', gewicht: 3,
     stolper: 'a ist beim Ableiten eine Zahl: Aus a² wird nicht 2a.',
     merk: [
       R`$f_a(x)$: abgeleitet wird nach $x$, der Parameter $a$ verhält sich wie eine Zahl.`,
@@ -790,7 +790,7 @@ const Aufgaben = (() => {
   };
 
   const extr = {
-    id: 'extr', name: 'Extremwertprobleme', bereich: 'q1', gewicht: 2,
+    id: 'extr', name: 'Extremwertprobleme', gewicht: 2,
     stolper: 'Die Nebenbedingung entscheidet: Strecken werden addiert, nicht multipliziert.',
     merk: [
       R`1. Zielgröße als Formel (Extremalbedingung). 2. Nebenbedingung. 3. Einsetzen, bis nur noch eine Variable übrig ist. 4. Definitionsbereich. 5. $f'(x)=0$ und Art prüfen. 6. Ränder vergleichen. 7. Antwortsatz.`,
@@ -861,7 +861,7 @@ const Aufgaben = (() => {
   };
 
   const nst = {
-    id: 'nst', name: 'Nullstellen und Einsetzen', bereich: 'q1', gewicht: 1,
+    id: 'nst', name: 'Nullstellen und Einsetzen', gewicht: 1,
     stolper: 'Klammert man x⁴ aus x⁴ aus, bleibt eine 1 übrig. Und −x² an der Stelle −3 ist −9.',
     merk: [
       R`Ein Produkt ist null, sobald ein Faktor null ist: $(x-2)(x+3)=0$ hat die Lösungen $2$ und $-3$. Das Vorzeichen aus der Klammer dreht sich um.`,
@@ -1285,264 +1285,39 @@ const Aufgaben = (() => {
     }, 'rot'],
   );
 
-  /* ================= Was danach kommt ================= */
-
-  const ewachs = {
-    id: 'ewachs', name: 'e-Funktion, ln und Wachstum', bereich: 'spaeter', gewicht: 1, gebiet: 'Analysis',
-    merk: [
-      R`$(\mathrm{e}^{kx})'=k\,\mathrm{e}^{kx}$, $(\ln x)'=\frac1x$, $\ln(\mathrm{e}^x)=x$.`,
-      R`Exponentielles Wachstum: $B(t)=B_0\,\mathrm{e}^{kt}$. Verdopplungszeit $\frac{\ln2}{k}$, Halbwertszeit $\frac{\ln2}{|k|}$.`,
-    ],
-    gen: [
-      [2, () => {
-        const a = nz(-4, 4), k = w([2, 3, -1, -2]), e = k === -1 ? '-x' : k + 'x';
-        const [f, t, l] = w([
-          [`(x+(${a}))*e^(${k}*x)`, R`(${xm(-a)})\cdot\mathrm{e}^{${e}}`, R`(${poly([[k, 1], [1 + a * k, 0]])})\cdot\mathrm{e}^{${e}}`],
-          [`x^2*e^(${k}*x)`, R`x^2\cdot\mathrm{e}^{${e}}`, R`(${poly([[k, 2], [2, 1]])})\cdot\mathrm{e}^{${e}}`],
-          ['x^2*ln(x)', R`x^2\cdot\ln(x)`, R`2x\ln(x)+x`],
-        ]);
-        return { d: { f }, text: R`Leite ab: $f(x)=${t}$`, felder: [{ typ: 'ableitung', vor: "$f'(x)=$", ist: f }], tipp: 'Produktregel, bei der e-Funktion zusätzlich die Kettenregel.', loesung: R`$f'(x)=${l}$` };
-      }],
-      [2, () => {
-        const T = w([5, 8, 12, 20, 30]), t = w([3, 10, 15]), r = 100 * 0.5 ** (t / T);
-        return {
-          d: { T, t, r },
-          text: R`Ein radioaktiver Stoff hat eine Halbwertszeit von ${T} Tagen. Wie viel Prozent sind nach ${t} Tagen noch vorhanden? Runde auf eine Nachkommastelle.`,
-          felder: [zahl('Anteil:', r, { nach: '%', tol: 0.06 })],
-          tipp: R`$k=-\frac{\ln2}{${T}}$ oder direkt $0{,}5^{t/${T}}$.`,
-          loesung: R`$\mathrm{e}^{-\frac{\ln2}{${T}}\cdot${t}}\approx${D(r / 100, 4)}$, also etwa ${Mathe.de(r, 1)} %.`,
-        };
-      }, 'cas'],
-      [3, () => {
-        const [p, q] = w([[1, 2], [2, 3], [1, 4], [3, 5], [2, 5]]);
-        return {
-          d: { p, q },
-          text: R`Löse die Gleichung $\mathrm{e}^{2x}-${p + q}\,\mathrm{e}^x+${p * q}=0$.`,
-          felder: [liste('$x=$', [Math.log(p), Math.log(q)])],
-          tipp: R`Substituiere $z=\mathrm{e}^x$. Eingaben wie ln(2) sind erlaubt.`,
-          loesung: R`$z^2-${p + q}z+${p * q}=0$ hat die Lösungen $z=${p}$ und $z=${q}$, also $x=\ln ${p}${p === 1 ? '=0' : ''}$ und $x=\ln ${q}$.`,
-        };
-      }],
-      [3, () => {
-        const U = w([18, 20, 22]), T0 = w([80, 85, 90]), k = w([0.05, 0.08, 0.1]), T1 = w([40, 50]), t = Math.log((T0 - U) / (T1 - U)) / k;
-        return {
-          d: { U, T0, k, T1, t },
-          text: R`Kaffee kühlt nach $T(t)=${U}+${T0 - U}\,\mathrm{e}^{-${D(k)}t}$ ab ($t$ in min, $T$ in °C). Wann ist er auf ${T1} °C abgekühlt? Runde auf eine Nachkommastelle.`,
-          felder: [zahl('$t=$', t, { nach: 'min', tol: 0.06 })],
-          tipp: R`Zuerst ${U} subtrahieren, dann durch ${T0 - U} teilen, dann logarithmieren.`,
-          loesung: R`$\mathrm{e}^{-${D(k)}t}=\frac{${T1 - U}}{${T0 - U}}$, also $t=\frac{1}{${D(k)}}\ln\frac{${T0 - U}}{${T1 - U}}\approx${D(t, 1)}$.`,
-        };
-      }, 'cas'],
-    ],
-  };
-
-  const int = {
-    id: 'int', name: 'Integral, Flächen, Rotationskörper', bereich: 'spaeter', gewicht: 1, gebiet: 'Analysis',
-    merk: [
-      R`Hauptsatz: $\int_a^b f(x)\,dx=F(b)-F(a)$ mit $F'=f$.`,
-      R`Fläche zwischen zwei Graphen: Schnittstellen bestimmen, dann $\int |f-g|$. Über Nullstellen nicht hinwegintegrieren.`,
-      R`Rotation um die x-Achse: $V=\pi\int_a^b (f(x))^2\,dx$.`,
-    ],
-    gen: [
-      [1, () => {
-        const a = nz(-2, 2), b = z(-3, 3), c = z(-3, 3), [u, o] = w([[0, 1], [0, 2], [1, 2], [-1, 1], [1, 3], [-1, 2]]);
-        const F = x => a * x ** 3 + b * x * x + c * x, v = F(o) - F(u);
-        return {
-          d: { t: [[3 * a, 2], [2 * b, 1], [c, 0]], u, o, v },
-          text: R`Berechne $\displaystyle\int_{${u}}^{${o}}\left(${poly([[3 * a, 2], [2 * b, 1], [c, 0]])}\right)dx$.`,
-          felder: [zahl('$=$', v)],
-          tipp: 'Stammfunktion bilden, obere Grenze minus untere Grenze.',
-          loesung: R`$F(x)=${poly([[a, 3], [b, 2], [c, 1]])}$, $F(${o})-F(${u})=${F(o)}-${kl(F(u))}=${v}$.`,
-        };
-      }],
-      [2, () => {
-        const k = z(2, 4), a = nz(-4, 4), b = nz(-3, 3);
-        const [f, t, l] = w([
-          [`(${a * k})*e^(${k}*x)+(${2 * b})*x`, poly([[a * k, R`\,\mathrm{e}^{${k}x}`], [2 * b, 1]]), poly([[a, R`\,\mathrm{e}^{${k}x}`], [b, 2]])],
-          [`(${a * k})*cos(${k}*x)+(${b})`, poly([[a * k, R`\cos(${k}x)`], [b, 0]]), poly([[a, R`\sin(${k}x)`], [b, 1]])],
-          [`(${a})/x^2+(${b})`, R`${a < 0 ? '-' : ''}\frac{${Math.abs(a)}}{x^2}${vz(b)}`, R`${a > 0 ? '-' : ''}\frac{${Math.abs(a)}}{x}${b < 0 ? '-' : '+'}${Math.abs(b) === 1 ? '' : Math.abs(b)}x`],
-        ]);
-        return { d: { f }, text: R`Gib eine Stammfunktion von $f(x)=${t}$ an.`, felder: [{ typ: 'stamm', vor: '$F(x)=$', ist: f }], tipp: 'Mach die Probe: Deine Stammfunktion abgeleitet muss f ergeben.', loesung: R`Zum Beispiel $F(x)=${l}$. Jede weitere Konstante als Summand ist auch richtig.` };
-      }],
-      [2, () => {
-        const a = w([1, 2, 0.5, 3]), p = z(-3, 1), d = w([2, 3, 4, 6]), q = p + d, A = a * d ** 3 / 6;
-        return {
-          d: { a, p, q, A },
-          text: R`Wie groß ist die Fläche, die der Graph von $f(x)=${poly([[-a, 2], [a * (p + q), 1], [-a * p * q, 0]])}$ mit der x-Achse einschließt?`,
-          felder: [zahl('$A=$', A)],
-          tipp: 'Die Nullstellen sind die Integrationsgrenzen.',
-          loesung: R`Nullstellen $x_1=${p}$, $x_2=${q}$. $A=\int_{${p}}^{${q}}f(x)\,dx=${Z(A)}$.`,
-        };
-      }],
-      [2, () => {
-        const a = w([1, 2, 3, 0.5]), h = w([2, 4, 6]), v = a * a * h * h / 2;
-        return {
-          d: { a, h, v },
-          text: R`Der Graph von $f(x)=${a === 1 ? '' : Z(a)}\sqrt{x}$ rotiert für $0\le x\le${h}$ um die x-Achse. Berechne das Volumen. Du kannst pi eingeben oder runden.`,
-          felder: [zahl('$V=$', Math.PI * v, { tol: 0.006, zeige: R`${Z(v)}\pi` })],
-          tipp: R`$V=\pi\int(f(x))^2dx$. Das Quadrat hebt die Wurzel auf.`,
-          loesung: R`$V=\pi\int_0^{${h}}${a * a === 1 ? '' : Z(a * a)}x\,dx=\pi\cdot${Z(a * a / 2)}\cdot${h * h}=${Z(v)}\pi\approx${D(Math.PI * v, 2)}$.`,
-        };
-      }],
-      [2, () => {
-        const p = nz(-3, 4), q = z(8, 20), T = z(2, 5), B = 10 * z(3, 10), e = B + p * T * T + q * T;
-        return {
-          d: { p, q, T, B, e },
-          text: R`In einem Tank sind ${B} Liter. Ab $t=0$ fließt Wasser mit der Rate $r(t)=${poly([[2 * p, 1], [q, 0]], 't')}$ (in Liter pro Minute) zu, negative Werte bedeuten Abfluss. Wie viel Wasser ist nach ${T} Minuten im Tank?`,
-          felder: [zahl('$=$', e, { nach: 'Liter' })],
-          tipp: 'Neuer Bestand = Anfangsbestand + Integral der Änderungsrate.',
-          loesung: R`$${B}+\int_0^{${T}}r(t)\,dt=${B}+\left[${poly([[p, 2], [q, 1]], 't')}\right]_0^{${T}}=${e}$.`,
-        };
-      }],
-    ],
-  };
-
+  /* ================= Werkzeuge für Geometrie und Stochastik ================= */
   const dot = (a, b) => a.reduce((s, x, i) => s + x * b[i], 0);
   const kreuz = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
   const len = a => Math.sqrt(dot(a, a));
   const pl = (a, b, k = 1) => a.map((x, i) => x + k * b[i]);
   const rv = (m = 4) => { let v; do v = [z(-m, m), z(-m, m), z(-m, m)]; while (v.filter(x => x).length < 2); return v; };
+  const rp = (m = 4) => [z(-m, m), z(-m, m), z(-m, m)];
+  /* Vektor mit ganzzahligem Betrag */
   const quad = () => { const [q, l] = w([[[1, 2, 2], 3], [[2, 3, 6], 7], [[1, 4, 8], 9], [[4, 4, 7], 9], [[2, 6, 9], 11]]); return [misch(q).map(x => x * w([1, -1])), l]; };
-  const eb = n => { let s = ''; ['x', 'y', 'z'].forEach((v, i) => { if (n[i]) s += (n[i] < 0 ? '-' : s ? '+' : '') + (Math.abs(n[i]) === 1 ? '' : Math.abs(n[i])) + v; }); return s; };
-
-  const vekt = {
-    id: 'vek', name: 'Vektoren, Skalar- und Vektorprodukt', bereich: 'spaeter', gewicht: 1, gebiet: 'Geometrie',
-    merk: [
-      R`$\vec a\cdot\vec b=a_1b_1+a_2b_2+a_3b_3$. Senkrecht genau dann, wenn das Skalarprodukt null ist.`,
-      R`Winkel: $\cos\varphi=\frac{\vec a\cdot\vec b}{|\vec a|\cdot|\vec b|}$.`,
-      R`$\vec a\times\vec b$ steht senkrecht auf beiden Vektoren, der Betrag ist die Fläche des Parallelogramms.`,
-    ],
-    gen: [
-      [1, () => {
-        const [v, l] = quad(), A = [z(-4, 4), z(-4, 4), z(-4, 4)], B = pl(A, v);
-        return { d: { A, B, l }, text: R`Berechne den Abstand der Punkte $A${pt(...A)}$ und $B${pt(...B)}$.`, felder: [zahl('$|\\overrightarrow{AB}|=$', l)], tipp: 'Ende minus Anfang, dann Betrag.', loesung: R`$\overrightarrow{AB}=${vek(v)}$, Betrag $\sqrt{${v.map(x => x * x).join('+')}}=${l}$.` };
-      }],
-      [1, () => {
-        const a = [nz(-4, 4), nz(-4, 4), w([1, -1, 2])]; let b; do b = [z(-4, 4), z(-4, 4)]; while (!b[0] && !b[1]);
-        const t = -(a[0] * b[0] + a[1] * b[1]) / a[2];
-        return { d: { a, b, t }, text: R`Für welches $t$ sind $\vec a=${vek(a)}$ und $\vec b=\begin{pmatrix}${b[0]}\\${b[1]}\\t\end{pmatrix}$ orthogonal?`, felder: [zahl('$t=$', t)], tipp: 'Das Skalarprodukt muss null sein.', loesung: R`$${a[0] * b[0]}${vz(a[1] * b[1])}${a[2] < 0 ? '-' : '+'}${Math.abs(a[2]) === 1 ? '' : Math.abs(a[2])}t=0$, also $t=${Z(t)}$.` };
-      }],
-      [2, () => {
-        let a, b, c; do { a = rv(); b = rv(); c = kreuz(a, b); } while (!len(c));
-        return { d: { a, b, c }, text: R`Berechne $${vek(a)}\times${vek(b)}$.`, felder: [zahl('x-Koordinate:', c[0]), zahl('y-Koordinate:', c[1]), zahl('z-Koordinate:', c[2])], tipp: 'Kontrolle: Das Ergebnis muss mit beiden Vektoren das Skalarprodukt 0 haben.', loesung: R`$${vek(c)}$` };
-      }],
-      [2, () => {
-        let A, u, v, c; do { A = [z(-3, 3), z(-3, 3), z(-3, 3)]; u = rv(3); v = rv(3); c = kreuz(u, v); } while (!len(c));
-        const F = len(c) / 2;
-        return { d: { u, v, F }, text: R`Berechne den Flächeninhalt des Dreiecks mit $A${pt(...A)}$, $B${pt(...pl(A, u))}$ und $C${pt(...pl(A, v))}$. Runde auf zwei Nachkommastellen.`, felder: [zahl('$F=$', F, { nach: 'FE' })], tipp: R`$F=\frac12|\overrightarrow{AB}\times\overrightarrow{AC}|$`, loesung: R`$\overrightarrow{AB}\times\overrightarrow{AC}=${vek(c)}$, $F=\frac12\sqrt{${dot(c, c)}}\approx${D(F, 2)}$.` };
-      }, 'cas'],
-    ],
-  };
-
-  const ebene = {
-    id: 'ebene', name: 'Geraden, Ebenen, Abstände', bereich: 'spaeter', gewicht: 1, gebiet: 'Geometrie',
-    merk: [
-      R`Normalenvektor aus der Parameterform: $\vec n=\vec u\times\vec v$. Koordinatenform: $n_1x+n_2y+n_3z=d$.`,
-      R`Hessesche Normalform: $d(P;E)=\frac{|n_1p_1+n_2p_2+n_3p_3-d|}{|\vec n|}$.`,
-      R`Zwei Geraden: Richtungsvektoren parallel? Ja: identisch oder echt parallel. Nein: schneidend oder windschief.`,
-    ],
-    gen: [
-      [2, () => {
-        const art = z(0, 3); let u, v, S, A, B, n;
-        do { u = rv(3); v = rv(3); n = kreuz(u, v); } while (!len(n));
-        S = [z(-3, 3), z(-3, 3), z(-3, 3)];
-        if (art === 0) { v = u.map(x => -2 * x); A = S; B = pl(S, u, 3); }
-        else if (art === 1) { A = S; B = pl(S, n.map(Math.sign)); v = u.map(x => -2 * x); if (!len(kreuz(pl(B, A, -1), u))) B = pl(B, [u[1], -u[0], 1]); }
-        else if (art === 2) { A = pl(S, u, w([1, -1, 2])); B = pl(S, v, w([1, -1])); }
-        else { A = S; B = pl(pl(S, u), n.map(Math.sign)); }
-        return { d: { A, u, B, v, art }, text: R`Wie liegen die Geraden $g:\vec x=${vek(A)}+r${vek(u)}$ und $h:\vec x=${vek(B)}+s${vek(v)}$ zueinander?`, felder: [fest('', ['identisch', 'echt parallel', 'schneiden sich in einem Punkt', 'windschief'], art)], tipp: 'Zuerst prüfen, ob die Richtungsvektoren Vielfache voneinander sind.', loesung: ['Die Richtungsvektoren sind Vielfache voneinander und der Stützpunkt von h liegt auf g: identisch.', 'Die Richtungsvektoren sind Vielfache voneinander, der Stützpunkt von h liegt aber nicht auf g: echt parallel.', R`Die Richtungsvektoren sind nicht parallel, und das Gleichungssystem hat genau eine Lösung: Schnittpunkt $S${pt(...S)}$.`, 'Die Richtungsvektoren sind nicht parallel, und das Gleichungssystem hat keine Lösung: windschief.'][art] };
-      }],
-      [2, () => {
-        const S = [z(-3, 3), z(-3, 3), z(-3, 3)]; let n, u; do { n = rv(3); u = rv(3); } while (!dot(n, u));
-        const r = w([1, -1, 2]), A = pl(S, u, -r);
-        return { d: { S, n, u, A, d: dot(n, S) }, text: R`In welchem Punkt schneidet $g:\vec x=${vek(A)}+r${vek(u)}$ die Ebene $E:${eb(n)}=${dot(n, S)}$?`, felder: [zahl('$x=$', S[0]), zahl('$y=$', S[1]), zahl('$z=$', S[2])], tipp: 'Die Koordinaten der Geraden in die Ebenengleichung einsetzen und nach r auflösen.', loesung: R`Einsetzen liefert $r=${r}$, also $S${pt(...S)}$.` };
-      }],
-      [2, () => {
-        let A, u, v, n; do { A = [z(-2, 3), z(-2, 3), z(-2, 3)]; u = rv(2); v = rv(2); n = kreuz(u, v); } while (!len(n));
-        const d = dot(n, A);
-        return {
-          d: { A, u, v, n, d }, text: R`Bestimme eine Koordinatenform $ax+by+cz=d$ der Ebene $E:\vec x=${vek(A)}+r${vek(u)}+s${vek(v)}$. Vielfache sind auch richtig.`,
-          felder: [zahl('$a=$', n[0]), zahl('$b=$', n[1]), zahl('$c=$', n[2]), zahl('$d=$', d)],
-          pruef: k => { const m = [...n, d], i = n.findIndex(x => x), f = k[i] / m[i]; return Math.abs(f) > 1e-9 && m.every((x, j) => Math.abs(k[j] - f * x) < 1e-6 * (1 + Math.abs(f * x))); },
-          tipp: 'Normalenvektor mit dem Vektorprodukt berechnen, dann den Stützpunkt einsetzen.', loesung: R`$\vec n=${vek(n)}$, $d=${d}$, also $${eb(n)}=${d}$.`,
-        };
-      }],
-      [2, () => {
-        const [n, l] = quad(), P = [z(-4, 4), z(-4, 4), z(-4, 4)], k = z(1, 6), d = dot(n, P) - w([1, -1]) * k * l;
-        return { d: { n, P, d, k }, text: R`Berechne den Abstand des Punktes $P${pt(...P)}$ von der Ebene $E:${eb(n)}=${d}$.`, felder: [zahl('Abstand:', k, { nach: 'LE' })], tipp: R`Hessesche Normalform, $|\vec n|=${l}$.`, loesung: R`$\frac{|${dot(n, P)}-${kl(d)}|}{${l}}=\frac{${k * l}}{${l}}=${k}$` };
-      }],
-      [3, () => {
-        const A = [z(-3, 3), z(-3, 3), z(-3, 3)]; let u, q; do { u = rv(3); q = rv(3); } while (!len(kreuz(u, q)));
-        const P = pl(A, q), a = len(kreuz(q, u)) / len(u);
-        return { d: { A, u, P, a }, text: R`Berechne den Abstand des Punktes $P${pt(...P)}$ von der Geraden $g:\vec x=${vek(A)}+r${vek(u)}$. Runde auf zwei Nachkommastellen.`, felder: [zahl('Abstand:', a, { nach: 'LE' })], tipp: R`$d=\frac{|\overrightarrow{AP}\times\vec u|}{|\vec u|}$`, loesung: R`$\overrightarrow{AP}\times\vec u=${vek(kreuz(q, u))}$, $d=\frac{\sqrt{${dot(kreuz(q, u), kreuz(q, u))}}}{\sqrt{${dot(u, u)}}}\approx${D(a, 2)}$.` };
-      }, 'cas'],
-    ],
-  };
-
+  const eb = n => { let s = ''; ['x', 'y', 'z'].forEach((v, i) => { if (n[i]) s += (n[i] < 0 ? '-' : s ? '+' : '') + (Math.abs(n[i]) === 1 ? '' : Z(Math.abs(n[i]))) + v; }); return s; };
   const binom = (n, p, k) => { let r = 1; for (let i = 0; i < k; i++) r *= (n - i) / (i + 1) * p; return r * (1 - p) ** (n - k); };
+  /* n, p, σ mit ganzzahligem σ */
   const SIG = [[100, 0.5, 5], [100, 0.2, 4], [100, 0.1, 3], [400, 0.5, 10], [400, 0.2, 8], [400, 0.1, 6], [900, 0.1, 9], [900, 0.5, 15], [600, 0.4, 12], [225, 0.2, 6], [150, 0.4, 6], [192, 0.25, 6], [1200, 0.25, 15]];
-
-  const bin = {
-    id: 'bin', name: 'Binomialverteilung und 2σ-Regel', bereich: 'spaeter', gewicht: 1, gebiet: 'Stochastik',
-    merk: [
-      R`$P(X=k)=\binom nk p^k(1-p)^{n-k}$, $\mu=np$, $\sigma=\sqrt{np(1-p)}$.`,
-      R`95-%-Prognoseintervall für die absolute Häufigkeit: $[\mu-2\sigma;\mu+2\sigma]$.`,
-      R`95-%-Konfidenzintervall aus der relativen Häufigkeit $h$ (Näherung): $h\pm2\sqrt{\frac{h(1-h)}{n}}$.`,
-      R`Stichprobenumfang für eine Intervalllänge von höchstens $\ell$, ungünstigster Fall $h=0{,}5$: $n\ge\frac{4}{\ell^2}$.`,
-    ],
-    gen: [
-      [1, () => {
-        const [n, p, s] = w(SIG);
-        return { d: { n, p, s }, text: R`$X$ ist binomialverteilt mit $n=${n}$ und $p=${D(p)}$. Berechne Erwartungswert und Standardabweichung.`, felder: [zahl(R`$\mu=$`, n * p), zahl(R`$\sigma=$`, s)], tipp: R`$\mu=np$ und $\sigma=\sqrt{np(1-p)}$`, loesung: R`$\mu=${D(n * p)}$, $\sigma=\sqrt{${D(n * p * (1 - p))}}=${s}$.` };
-      }],
-      [2, () => {
-        const n = z(4, 10), p = w([0.1, 0.2, 0.3, 0.4]), k = z(1, 3), v = binom(n, p, k);
-        return { d: { n, p, k, v }, text: R`$X$ ist binomialverteilt mit $n=${n}$ und $p=${D(p)}$. Berechne $P(X=${k})$ auf drei Nachkommastellen.`, felder: [zahl('$P=$', v, { tol: 0.0006 })], tipp: 'Formel von Bernoulli.', loesung: R`$\binom{${n}}{${k}}\cdot${D(p)}^{${k}}\cdot${D(1 - p)}^{${n - k}}\approx${D(v, 4)}$` };
-      }, 'cas'],
-      [3, () => {
-        const p = w([0.05, 0.1, 0.15, 0.2, 0.25, 0.3]), s = w([0.9, 0.95, 0.99]), n = Math.ceil(Math.log(1 - s) / Math.log(1 - p));
-        return { d: { p, s, n }, text: R`Wie oft muss man ein Zufallsexperiment mit Trefferwahrscheinlichkeit $p=${D(p)}$ mindestens durchführen, um mit mindestens ${Math.round(s * 100)} % Wahrscheinlichkeit mindestens einen Treffer zu erzielen?`, felder: [zahl('$n=$', n)], tipp: R`Gegenereignis: $1-${D(1 - p)}^n\ge${D(s)}$.`, loesung: R`$${D(1 - p)}^n\le${D(1 - s)}$, also $n\ge\frac{\ln${D(1 - s)}}{\ln${D(1 - p)}}\approx${D(Math.log(1 - s) / Math.log(1 - p), 2)}$, aufgerundet ${n}.` };
-      }, 'cas'],
-      [2, () => {
-        const [n, p, s] = w(SIG), m = n * p;
-        return { d: { n, p, s }, text: R`Eine Münze oder ein Glücksrad trifft mit $p=${D(p)}$. Bestimme mit der 2σ-Regel das 95-%-Prognoseintervall für die Anzahl der Treffer bei $n=${n}$ Versuchen.`, felder: [zahl('von', m - 2 * s), zahl('bis', m + 2 * s)], tipp: R`$\mu\pm2\sigma$`, loesung: R`$\mu=${D(m)}$, $\sigma=${s}$, also $[${D(m - 2 * s)};${D(m + 2 * s)}]$.` };
-      }],
-      [3, () => {
-        const n = w([200, 400, 500, 1000]), h = w([0.1, 0.2, 0.3, 0.4, 0.45, 0.6]), r = 2 * Math.sqrt(h * (1 - h) / n);
-        return { d: { n, h, r }, text: R`Bei einer Umfrage unter ${n} Personen antworten ${Math.round(n * h)} mit „Ja“. Bestimme mit der 2σ-Regel (Näherung mit $h$ unter der Wurzel) das 95-%-Konfidenzintervall für den Anteil $p$, auf drei Nachkommastellen.`, felder: [zahl('von', h - r, { tol: 0.0011 }), zahl('bis', h + r, { tol: 0.0011 })], tipp: R`$h=${D(h)}$, dann $h\pm2\sqrt{\frac{h(1-h)}{n}}$.`, loesung: R`$${D(h)}\pm2\sqrt{\frac{${D(h)}\cdot${D(1 - h)}}{${n}}}$, also etwa $[${D(h - r)};${D(h + r)}]$.` };
-      }, 'cas'],
-    ],
-  };
-
   function phi(x) { // Verteilungsfunktion der Standardnormalverteilung über die Reihe, genau genug für |x| < 6
     let s = x, t = x;
     for (let i = 1; i < 200; i++) { t *= x * x / (2 * i + 1); s += t; }
     return 0.5 + s * Math.exp(-x * x / 2) / Math.sqrt(2 * Math.PI);
   }
-  const norm = {
-    id: 'norm', name: 'Normalverteilung', bereich: 'spaeter', gewicht: 1, gebiet: 'Stochastik',
-    merk: [
-      R`Die Glockenkurve hat ihren Hochpunkt bei $\mu$ und die Wendestellen bei $\mu\pm\sigma$.`,
-      R`σ-Regeln: etwa 68,3 % der Werte in $[\mu-\sigma;\mu+\sigma]$, 95,4 % in $[\mu-2\sigma;\mu+2\sigma]$, 99,7 % in $[\mu-3\sigma;\mu+3\sigma]$.`,
-      R`Wahrscheinlichkeiten sind Flächen unter der Dichte. Für einen einzelnen Wert gilt $P(X=a)=0$.`,
-    ],
-    gen: [
-      [1, () => {
-        const m = z(20, 200), s = z(2, 15);
-        return { d: { m, s }, text: R`Die Dichtefunktion einer normalverteilten Größe hat ihre Wendestellen bei $x=${m - s}$ und $x=${m + s}$. Gib die Kenngrößen an.`, felder: [zahl(R`$\mu=$`, m), zahl(R`$\sigma=$`, s)], tipp: 'Der Erwartungswert liegt genau in der Mitte.', loesung: R`Die Wendestellen sind $\mu\pm\sigma$, also $\mu=${m}$ und $\sigma=${s}$.` };
-      }],
-      [1, () => {
-        const m = w([500, 250, 100, 180]), s = w([4, 5, 8, 10]), k = z(1, 3), v = [68.3, 95.4, 99.7][k - 1];
-        return { d: { k, v }, text: R`Eine Größe ist normalverteilt mit $\mu=${m}$ und $\sigma=${s}$. Wie viel Prozent der Werte liegen ungefähr zwischen ${m - k * s} und ${m + k * s}?`, felder: [zahl('Anteil:', v, { nach: '%', tol: 0.55 })], tipp: 'Wie viele Standardabweichungen sind die Grenzen vom Erwartungswert entfernt?', loesung: R`Das ist das Intervall $\mu\pm${k === 1 ? '' : k}\sigma$, also etwa ${Mathe.de(v)} %.` };
-      }],
-      [2, () => {
-        const m = w([500, 250, 1000]), s = w([4, 5, 8, 10]), t = w([-1.5, -0.5, 0.5, 1.25, 1.5, 2]), b = m + t * s, p = phi(t);
-        return { d: { t, p }, text: R`Das Gewicht von Packungen ist normalverteilt mit $\mu=${m}$ g und $\sigma=${s}$ g. Mit welcher Wahrscheinlichkeit wiegt eine Packung höchstens ${Mathe.de(b)} g? Runde auf drei Nachkommastellen.`, felder: [zahl('$P=$', p, { tol: 0.0011 })], tipp: 'CAS: kumulierte Normalverteilung von −∞ bis zur Grenze.', loesung: R`$P(X\le${D(b)})\approx${D(p, 4)}$. Die Grenze liegt ${Mathe.de(Math.abs(t), 2)} Standardabweichungen ${t < 0 ? 'unter' : 'über'} $\mu$.` };
-      }, 'cas'],
-    ],
-  };
+  const pm = (c, name = '') => (c < 0 ? '-' : '+') + (Math.abs(c) === 1 && name ? '' : Z(Math.abs(c))) + name; // Summand mit Vorzeichen
 
-  const themen = [nst, sym, rate, mono, krit, tang, rek, regeln, schar, extr, ewachs, int, vekt, ebene, bin, norm];
+  /* Weitere Themen tragen analysis.js, geometrie.js und stochastik.js ein */
+  const themen = [nst, sym, rate, mono, krit, tang, rek, regeln, schar, extr];
+
+  /* Blöcke für die Stoffauswahl. Der Lehrplan ordnet nach Gebieten, nicht nach Halbjahren */
+  const BLOECKE = [
+    { id: 'kurven', name: 'Ableitung und Kurven', gebiet: 'Analysis', themen: themen.map(t => t.id) },
+    { id: 'funktionen', name: 'e-Funktion, Logarithmus, Sinus', gebiet: 'Analysis', themen: ['trig', 'ewachs', 'wachs'] },
+    { id: 'integral', name: 'Integralrechnung', gebiet: 'Analysis', themen: ['stamm', 'int', 'flae', 'rotk'] },
+    { id: 'vektoren', name: 'Vektoren und Geraden', gebiet: 'Geometrie', themen: ['vek', 'skal', 'ger'] },
+    { id: 'ebenen', name: 'Ebenen und Abstände', gebiet: 'Geometrie', themen: ['ebene', 'lage', 'abst'] },
+    { id: 'zufall', name: 'Wahrscheinlichkeit', gebiet: 'Stochastik', themen: ['zuf', 'bin', 'sig', 'norm'] },
+  ];
+
 
   /* ---------- Aufgabe ziehen ---------- */
   let zuletzt = [];
@@ -1575,5 +1350,6 @@ const Aufgaben = (() => {
     return Mathe.gleich(a, ist, v);
   }
 
-  return { themen, neu, alle, pruefeFeld, poly, js, Z, pt, z, nz, w, misch, phi };
+  const h = { R, Z, D, z, nz, w, misch, zwei, poly, js, vz, kl, xm, pt, vek, zahl, term, liste, wahl, fest, UNENDL, GRAD, dot, kreuz, len, pl, rv, rp, quad, eb, binom, SIG, phi, pm };
+  return { themen, BLOECKE, neu, alle, pruefeFeld, h, poly, js, Z, pt, z, nz, w, misch };
 })();
